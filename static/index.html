@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bhashini Chat Translator</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 50px auto; }
+        #chat { height: 400px; overflow-y: scroll; border: 1px solid #ccc; padding: 20px; margin: 20px 0; background: #f9f9f9; }
+        input { width: 60%; padding: 10px; }
+        select, button { padding: 10px; margin: 0 5px; }
+        .message { margin: 10px 0; }
+        .user { color: blue; }
+        .bot { color: green; }
+    </style>
+</head>
+<body>
+    <h1>🗣️ Bhashini Chat Translator</h1>
+    <div id="chat"></div>
+    <input id="input" placeholder="Type in Telugu/English..." />
+    <select id="target">
+        <option value="en">→ English</option>
+        <option value="te">→ Telugu</option>
+    </select>
+    <button onclick="sendMessage()">Send</button>
+    <br><small>API: <a href="/docs" target="_blank">/docs</a></small>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById("input");
+            const target = document.getElementById("target").value;
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Add user message
+            addMessage("You", text, "user");
+            input.value = "";
+
+            try {
+                const res = await fetch("/translate", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        text: text,
+                        source_lang: target == "en" ? "te" : "en",
+                        target_lang: target
+                    })
+                });
+                const data = await res.json();
+                addMessage("Bot", data.translated, "bot");
+            } catch (e) {
+                addMessage("Bot", "Error: " + e.message, "bot");
+            }
+        }
+
+        function addMessage(sender, text, className) {
+            const chat = document.getElementById("chat");
+            chat.innerHTML += `<div class="message ${className}"><b>${sender}:</b> ${text}</div>`;
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        document.getElementById("input").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
